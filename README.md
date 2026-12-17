@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/bhavani2-c/GTA-6-Lite/raw/refs/heads/main/previews/Ocean-Drive-1080p.mp4"><img src="docs/images/reel.webp" width="100%" alt="Scenes from Ocean Drive. Select for the full 1080p film with sound."></a><br>
-  <sub>24 shots from the game · 1920 × 1080 · 30 fps · Original score</sub>
+  <sub>21 shots from the game · 1920 × 1080 · 30 fps · Original score</sub>
 </p>
 
 ## <img src="docs/icons/drive.svg" width="28" height="28" align="absmiddle" alt=""> Your first drive
@@ -117,7 +117,7 @@ Open [localhost on port 4177](http://127.0.0.1:4177/). After editing files in [s
 
 ## <img src="docs/icons/film.svg" width="28" height="28" align="absmiddle" alt=""> Behind the film
 
-The [40-second demo](previews/Ocean-Drive-1080p.mp4) uses staged camera moves in the running game. The recorder captures the WebGL canvas without interface elements. The original instrumental **Sea Glass** and effects are synthesized separately for the edit. [See the shot list and render instructions](docs/film.md).
+The [40-second demo](previews/Ocean-Drive-1080p.mp4) opens with a drive in the turquoise convertible and ends with a flight over the beach. The film uses custom camera moves and twilight lighting created for the shoot. Its original score, [**Southbound**](tools/music/Southbound.flac), weaves around the engine, police siren and helicopter rotors. [See the shot list and render instructions](docs/film.md).
 
 ---
 

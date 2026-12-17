@@ -2,19 +2,25 @@
 
 [Download the film with sound](https://github.com/bhavani2-c/GTA-6-Lite/raw/refs/heads/main/previews/Ocean-Drive-1080p.mp4) · [Back to the game](../README.md)
 
-The trailer runs for 40 seconds, with 1,200 frames at 1920 × 1080. [The director](../tools/director.js) moves a virtual camera through the running Three.js scene, stages encounters and advances the simulation at a fixed 30 steps per second. The canvas contains only the world. The interface lives in the surrounding HTML.
+The 40-second film contains 21 shots and 1,200 frames at 1920 × 1080. [The director](../tools/director.js) moves a virtual camera through the running Three.js scene at a fixed 30 steps per second. Recording the WebGL canvas keeps the interface out of the frame.
+
+For the film, the director stages extra pedestrians and passing traffic. [Twilight lighting and gulls](../tools/film-light.js) and [camera focus, rotor blur and boat details](../tools/lens.cjs) are part of the capture process. They leave the playable game unchanged.
 
 | Time | Sequence |
 | --- | --- |
 | 0–5 s | Along the hotels in the turquoise convertible, then into the driver’s seat |
-| 5–11.5 s | Opening the door, walking past the café, waving, skating and taking a seat in the park |
-| 11.5–19 s | The red coupe, Kirana Market, Tide Athletic, Sol Hotel, Bay House and Mirage Cinema |
-| 19–24.5 s | Jumping toward the beach, a foot pursuit and the police car chase |
-| 24.5–29.5 s | The marina, beach umbrellas and a cast at sunset |
-| 29.5–33.5 s | A front crawl and a pause to tread water |
+| 5–11.5 s | Stepping out of the car, a walk past the café, a greeting and a skater on the promenade |
+| 11.5–19 s | Twilight over the Colony Hotel and a red coupe passing the Mirage Cinema and neon hotel signs |
+| 19–24.5 s | A jump over the seawall, a foot pursuit and a close pass by the police cruiser |
+| 24.5–29.5 s | Gulls above the marina and a run along the beach past the lifeguard tower |
+| 29.5–33.5 s | A swim at sunset from two water-level angles |
 | 33.5–40 s | Lift-off, a flight over the palms and the Atlantic horizon |
 
-The [score](../tools/score.mjs) is a stereo instrumental at 120 beats per minute. Synthesized engines, door latches, footsteps, waves, splashes, sirens and helicopter blades follow the shots. The short animated preview on GitHub is silent.
+## Soundtrack
+
+[**Southbound**](../tools/music/Southbound.flac) opens with a guitar pickup over the engine. The bass and drums push the night drive forward, the melody gives way to the police siren, and the opening phrase returns over the helicopter flight. The 120 BPM score combines original synth parts with instruments from the [GarageBand sound library](https://support.apple.com/en-us/102034).
+
+The [effects track](../tools/music/Ocean-Drive-FX.flac) follows the same 1,200 frames. An offline render of the game's [Web Audio engine](../src/audio.js) and [helicopter](../src/aviation.js) supplied the car, door, footsteps, siren, water and rotor sounds. Extra layers bring out passing tires, skate wheels, spray and the individual blade pulses. The short animated preview is silent.
 
 ## Render locally
 
@@ -30,4 +36,6 @@ node tools/capture.cjs film
 node tools/export.mjs
 ```
 
-The proof creates three stills for each camera move. The full capture writes the individual takes to `.capture/`. Export runs the music generator and two encoding passes, writing `previews/Ocean-Drive-1080p.mp4`. It checks the frame count, resolution, duration and codecs. The camera tools are separate from the offline game.
+The proof creates three stills per shot. The full capture renders at 2560 × 1440 and uses Lanczos filtering to scale the takes to 1080p in `.capture/`. Export mixes the two 48 kHz stereo FLAC tracks, then encodes the picture in two passes. It checks the frame count, resolution, duration and codecs of `previews/Ocean-Drive-1080p.mp4`.
+
+To hear just the finished mix, run `node tools/score.mjs` and play `.capture/score.wav`. The [mixer](../tools/score.mjs) sums both tracks at their recorded levels. All the instruments and effects are already rendered.

@@ -10,7 +10,7 @@ const [mode='proof',folder='.capture',range='']=process.argv.slice(2)
 fs.mkdirSync(folder,{recursive:true})
 const read=p=>fs.readFileSync(p,'utf8')
 const dest=file=>path.join(folder,file)
-const width=mode==='film'?1920:mode==='proof'?768:1280
+const width=mode==='film'?2560:mode==='proof'?768:1280
 
 async function run(){
   // Bind a deterministic director to the existing game loop in this copy only.
@@ -19,10 +19,11 @@ async function run(){
     .replace('  cameras(dt,t,bob)','  if(!window.filmFrame)return\n  cameras(dt,t,bob)')
     .replace('  rearview(t)','  window.filmFrame()\n  if(cockpit)rearview(t)')
     .replace('  adapt(dt)','')
+    .replace('soft?1152:1920', 'soft?1152:'+width)
     .replace('lighting.update(player.x,player.z,t)','lighting.update(player.x,player.z,t,true)')
-    +'\n'+read('tools/director.js')
+    +'\n'+read('tools/film-light.js')+'\n'+read('tools/director.js')
   const {outputFiles}=await build({stdin:{contents:code,resolveDir:path.resolve('src')},
-    bundle:true,minify:true,write:false,target:'es2022'})
+    plugins:[require('./lens.cjs')],bundle:true,minify:true,write:false,target:'es2022'})
   const page=read('index.html').split('<script>')[0]+'<script>'+outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script></body></html>'
   const browser=await chromium.launch({channel:'chromium',args:['--use-angle=metal','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
   try{
@@ -43,7 +44,7 @@ async function run(){
     }
     if(mode==='film'){
       // Refuse a scaled-down render on unsupported hardware.
-      if(width!==1920||await p.evaluate(()=>document.getElementById('world').width)!==1920)throw Error('Expected native 1080p')
+      if(width!==2560||await p.evaluate(()=>document.getElementById('world').width)!==width)throw Error('Expected 1440p source frames')
     }
     const cuts=await p.evaluate(()=>window.director.cuts)
     let frames=0
@@ -51,7 +52,7 @@ async function run(){
       const render=!range||range.split(',').includes(name)
       const video=render&&mode==='film'
       const out=video?spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-vcodec','mjpeg','-i','pipe:0',
-        '-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
+        '-vf','scale=1920:1080:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
         '-c:v','libx264','-threads','5','-preset','veryfast','-crf','14','-g','30',dest(name+'.mp4')],{stdio:['pipe','ignore','inherit']}):null
       const done=out?once(out,'exit'):null
       const stills=[0,Math.floor(n*.5),n-1]

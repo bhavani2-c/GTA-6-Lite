@@ -1,6 +1,21 @@
 // Injected by capture.cjs, never included in the playable HTML.
 function director(){
-  const p=walker.avatar
+  const p=walker.avatar,light=filmLight(),birds=seaBirds()
+  // Short crossings and strolling pairs behind the shot's subject.
+  for(const [x,z,dir,style,speed] of [
+    [8.24,-28,1,3,1.16],[7.35,-28,1,7,1.16],[9.62,-58,1,11,1.05],
+    [7.2,-32,-1,14,1.31],[-7.62,-18,-1,9,1.06],[-7.53,-55,1,10,1.16],
+    [19.04,-39,1,5,1.19],[18.46,-39,1,6,1.19],[19.52,15,-1,8,1.17],
+    [-145.28,-121,-1,7,1.14],[-145.99,-121,-1,9,1.14],
+    [31.46,-38,1,10,1.18],[30.38,-39,1,6,1.19],[31.31,28,-1,8,1.01]
+  ]){
+    residents.push({id:'extra',x,z,style,origin:z,progress:0,direction:dir,yaw:dir>0?0:PI,
+      stride:style*.48,range:32,speed,height:.97+.015*(style%4),woman:[5,7,8,10,11,14].includes(style),walk:0,talk:0})
+  }
+  // Use open intervals on the far carriageway for passing traffic.
+  const taxi={x:-2.28,z:-58,a:PI,w:.98,d:2.43,style:3,color:0xffbb12,odometer:0,pace:8,speed:8}
+  taxi.route=s=>({x:-2.28,z:wrap(s-58),a:PI})
+  fleet.cars.push(taxi);fleet.moving.push(taxi)
   function place(x,z,bearing,ride=false){
     keys={};motor.park();driving=ride;cockpit=false;thirdPerson=true
     if(ride){cp.set(x,0,z);car.root.rotation.y=bearing}
@@ -20,12 +35,13 @@ function director(){
     draw(last+1000/30)
   }
   const encode=()=>canvas.toDataURL('image/jpeg',.973)
-  // Twenty four cuts at 30 fps. A 120 BPM bar lasts 60 frames.
+  // Frame boundaries double as musical cues. The two pursuit cameras
+  // share one continuous car simulation, as do the three helicopter shots.
   const shots=[
-    ['coast',75],['cockpit',75],['door',60],['cafe',45],['friends',30],
-    ['skate',30],['bench',30],['coupe',45],['market',45],['gym',45],
-    ['hotel',30],['house',30],['cinema',30],['jump',45],['foot',45],['chase',75],
-    ['marina',45],['beach',45],['fishing',60],['swim',75],['breathe',45],
+    ['coast',75],['cockpit',75],['door',60],['cafe',45],['friends',33],['skate',57],
+    ['colony',60],['coupe',60],['marquee',60],['tail',45],
+    ['jump',45],['foot',45],['chase',45],['siren',30],
+    ['regatta',78],['strand',72],['swim',75],['sunlit',45],
     ['launch',60],['flying',90],['horizon',45]
   ]
   const cuts=Object.fromEntries(shots.map(([k,n],i)=>[String(i+1).padStart(2,'0')+'-'+k,n]))
@@ -36,7 +52,7 @@ function director(){
     switch(shot){
       case 'coast':place(2.26,16,0,true);run();prep(36);break
       case 'cockpit':place(2.16,17,0,true);cockpit=true;run();prep(26);break
-      case 'door':place(2.83,6.2,0,true);prep(9);transfer=carDoor(car,walker,fleet,true,sound);break
+      case 'door':taxi.z=191;taxi.odometer=249;place(2.83,6.2,0,true);prep(9);transfer=carDoor(car,walker,fleet,true,sound);break
       case 'cafe':place(-7.26,-5.91,0);run();prep(11);break
       case 'friends':
         place(7.54,6.08,.52)
@@ -48,17 +64,14 @@ function director(){
         q.progress=6;q.z=q.origin+q.progress;q.direction=1;q.yaw=0
         place(16,-42,0);break
       }
-      case 'bench':place(10.89,-45.83,-PI/2);action.key('KeyX');prep(19);break
+      case 'colony':taxi.odometer=0;taxi.z=-58;taxi.pace=8;place(2.15,2,0,true);run();prep(45);break
       case 'coupe':
-        fleet.park(car)
-        car=coupe;cp=car.root.position;motor=car.motor
-        place(-2.32,-62,PI,true);run();prep(45);break
-      case 'market':place(-62.91,-5.32,-PI/2);run();prep(8);break
-      case 'gym':place(-58.2,-32,-PI/2);action.key('KeyX');prep(8);break
-      case 'hotel':place(-60.65,-58.68,-PI/2);run();prep(9);break
-      case 'house':place(-215.42,-28.9,-PI/2);action.key('KeyX');prep(22);break
-      case 'cinema':place(-132.26,-130.845,-PI/2);run();break
-      case 'jump':place(11.7,6,-PI/2);run(true);prep(20);break
+        taxi.z=244;taxi.odometer=302
+        cp.set(4.79,0,-24.2);fleet.park(car);car=coupe;cp=car.root.position;motor=car.motor
+        place(-2.32,-61,PI,true);run();prep(38);break
+      case 'marquee':place(-149.95,-115,0,true);run();prep(42);break
+      case 'tail':place(2.16,4,0,true);run();prep(53);break
+      case 'jump':place(14.46,-27,-PI/2);run(true);prep(20);break
       case 'foot':{
         place(7.34,5.92,-PI/2)
         const guard=residents.find(q=>q.id==='river')
@@ -70,51 +83,59 @@ function director(){
       case 'chase':
         events.report(0);place(2,-156,0,true);prep(5);events.report(1);prep(14)
         run();prep(63);break
-      case 'marina':events.report(0);place(-250,-48,PI/2);run();prep(10);break
-      case 'beach':place(29.38,16,0);run();prep(12);break
-      case 'fishing':place(33.15,-1.45,-PI/2);action.key('KeyX');break
-      case 'swim':place(44.3,4,-1.09);run(true);prep(29);break
-      case 'breathe':keys={};break
+      case 'siren':break
+      case 'regatta':events.report(0);place(-255,-48,PI/2);run();prep(10);break
+      case 'strand':place(30.34,1.2,0);run(true);prep(16);break
+      case 'swim':place(42,2,-.13);run(true);prep(26);break
+      case 'sunlit':keys={KeyW:true};break
       case 'launch':place(25.43,55,-PI/2);flight.board();prep(14);break
       case 'flying':run();break
-      case 'horizon':keys={KeyW:true,Space:true};break
+      case 'horizon':keys={KeyW:true};break
     }
   }
   function shoot(name,u){
+    light(name,u)
+    birds(name,u)
+    const focus={coast:[6,.97],cockpit:[3,.35],door:[4.88,.96],cafe:[3.54,1.15],friends:[2.88,1.35],
+      skate:[3.38,.98],coupe:[5.32,1.25],tail:[5.5,.71],jump:[3.67,.91],foot:[3.61,.82],chase:[6.68,.85],
+      siren:[6.14,1.29],swim:[2.53,.82],sunlit:[2.31,.56],launch:[10,.51]}
+    camera.userData.focus=focus[name]
     const {x,y,z}=flight.pos
     const actor=(dx,h,dz,aim,fov)=>lens(p.x+dx,h,p.z+dz,p.x,aim,p.z,fov)
     const vehicle=(dx,h,dz,aim,fov)=>lens(cp.x+dx,h,cp.z+dz,cp.x,aim,cp.z,fov)
     switch(name){
-      case 'coast':vehicle(4.76-3.43*u,.48+.75*u,-5.63-.91*u,1.02,35+4*u);break
+      case 'coast':vehicle(3.4-2.1*u,.53+.68*u,-5.2-1.36*u,1.03,37+2*u);break
       case 'cockpit':
         camera.rotateY(.11*sin(u*PI-.2))
         camera.rotateX(.049)
         break
       case 'door':vehicle(-5.11+.57*u,1.46+.23*u,2.48-.85*u,.89,40);break
-      case 'cafe':actor(2.42+u*.34,1.48,-2.66+.95*u,1.23,42);break
+      case 'cafe':actor(2.71+u*.44,1.29,-2.58+1.8*u,1.23,38);break
       case 'friends':lens(10.09+u*.13,1.63,4.66+u*.49,7.19,1.55,5.39,36);break
       case 'skate':{
         const skater=residents.find(n=>n.id==='bri')
-        lens(skater.x+1.68,1.29-.53*u,skater.z+skater.direction*(3.7-.55*u),skater.x,1.09,skater.z,41);break
+        lens(skater.x+2.49-1.63*u,.41+.46*u,skater.z+skater.direction*(2.74+.25*u),skater.x,1.09,skater.z,42,-.032+.032*u);break
       }
-      case 'bench':lens(8.98,1.31,-48.4+u*.9,11.6,.91,-45.83,35);break
-      case 'coupe':vehicle(-4.8+u*2,.61,5.36+u,1,32);break
-      case 'market':actor(-2.67+u*.66,1.7,.41,1.26,52);break
-      case 'gym':actor(2.26,.87,2.62-.73*u,1.12,46);break
-      case 'hotel':actor(-2.84,1.56,1.05+u*.57,1.13,48);break
-      case 'house':lens(-217.41+u*.38,1.29,-31.14,-215.21,1.06,-28.91,43);break
-      case 'cinema':lens(-139.24+u*1.49,2.84,-131.66,-118.51,3.76,-135.83,35);break
-      case 'jump':actor(-2.72+u*.58,1.19,-3.15+.4*u,1.18+.53*p.air,44);break
+      case 'colony':lens(-6.36+6*u,8.89+4*u,-2.96-5.8*u,-7.5+6.68*u,6.61-2.23*u,-16-16*u,48,-.033);break
+      case 'coupe':vehicle(-4.53+1.77*u,.39+.51*u,4.7+.45*u,.88,34);break
+      case 'marquee':lens(-158.63+u*1.37,1.55+1.43*u,-146.25+u*16.3,-142.56,3.68,-135.8-.62*u,51,.017);break
+      case 'tail':vehicle(2.94-2.47*u,1.12+u*1.81,5.76+.95*u,1.04,45);break
+      case 'jump':actor(2.79-u*.88,1.05+.27*u,-3.94+.11*u,1.14+.62*p.air,42);break
       case 'foot':actor(3.4,1.23,.86+u*1.1,1.12,46);break
-      case 'chase':vehicle(3.08-1.39*u,1.08+.83*u,-7.33+.96*u,.88,36);break
-      case 'marina':actor(3.2,1.65,1.36-.78*u,1.21,45);break
-      case 'beach':lens(31.1+u*1.42,1.57-.51*u,15.34-u*3.76,26.2,.61,8.55,49);break
-      case 'fishing':lens(30.83-u,1.29,1.76-u*.41,33.92,.65,-2.04,43);break
-      case 'swim':actor(-1.21-.94*u,.62-.29*u,-1.86+3.41*u,p.buoy+.08,39);break
-      case 'breathe':actor(1.97-.32*u,-.303,-.92+u*.59,-.549,26);break
+      case 'chase':vehicle(3.45-2*u,.8+.6*u,-7.4+.76*u,.88,36);break
+      case 'siren':{
+        const q=fleet.units.find(k=>k.alert&&Math.abs(wrap(k.z-cp.z))<34&&Math.abs(k.x-cp.x)<9)
+        if(q)lens(q.x+5.54,.52+.42*u,q.z-4.2+u*2.46,q.x,1.01,q.z-.36,33,.044)
+        else vehicle(3.88,.75,4.9,1.15,45)
+        break
+      }
+      case 'regatta':lens(-262.19+2.5*u,1.9+1.16*u,-41.85-.92*u,-256.73-.78*u,1.16+.19*u,-49.56-1.39*u,41,-.016);break
+      case 'strand':lens(36.3+.77*u,2.02+2.3*u,-7.14-4.44*u,27.89,.76,-2.05-6.26*u,42,.012);break
+      case 'swim':actor(1.29+.89*u,-.079+.29*u,-2.28+1.2*u,p.buoy+.11,37);break
+      case 'sunlit':actor(-1.04-.38*u,.01-.063*u,1.87+.58*u,p.buoy+.22,35);break
       case 'launch':lens(x-6.78+u*1.91,y+1.82+u,z-8.8,x,y+1.49,z,44);break
-      case 'flying':lens(x+14.7*cos(1.47*u),y+4.51+1.09*u,z+14.7*sin(1.47*u),x,y+.71,z-.87,48);break
-      case 'horizon':lens(x-4-u*4,y+3.4+u*2,z+18+u*16,x-1,y+.31,z-3,40);break
+      case 'flying':lens(x+12.95*cos(1.32*u),y+3.71+2.36*u,z+12.95*sin(1.32*u),x,y+.71,z-.87,48);break
+      case 'horizon':lens(x-3-u*4,y+3.4+u*2,z+16+u*13,x-3,y+.31,z-5,39);break
     }
   }
   let current='',next=0

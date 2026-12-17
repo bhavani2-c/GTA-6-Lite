@@ -1,0 +1,6 @@
+# The bundled page includes generated shaders and inline binary assets.
+/index.html linguist-generated=true -diff
+*.mp4 binary
+*.webp binary
+*.gz binary
+*.jpg binary

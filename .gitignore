@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+*.log
+.capture/
+__pycache__/
+# Keep the final film and the seven pairs used by the comparison viewer.
+previews/*
+!previews/Ocean-Drive-1080p.mp4
+!previews/compare.html
+!previews/before/
+!previews/sedan.jpg
+!previews/suv.jpg
+!previews/sports.jpg
+!previews/cab.jpg
+!previews/corner.jpg
+!previews/avenue.jpg
+!previews/storefront.jpg
+.env
+.env.*

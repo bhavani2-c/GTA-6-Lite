@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Drive · Cars and architecture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0c141b;color:#fff;font:500 15px system-ui,sans-serif}
+main{width:min(95vw,146vh,1600px);padding:24px 0}header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}h1{font-size:clamp(20px,2.4vw,32px);margin:0;letter-spacing:-.05em}
+a{color:#84f8db;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+button{border:1px solid #53606a;font:inherit;cursor:pointer;background:none;color:#f3f5f6;border-radius:30px;padding:7px 14px}
+button[aria-pressed="true"]{background:#91f1d9;border-color:#91f1d9;color:#0c2025}button:hover{border-color:#9fe5d7}
+figure{position:relative;aspect-ratio:16/9;margin:0;overflow:hidden;border-radius:12px;background:#172431;--split:35%}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+span{position:absolute;top:12px;left:14px;background:#10202bdb;padding:5px 11px;border-radius:15px;font-size:13px}
+span+span{left:auto;right:14px}
+i{position:absolute;top:0;left:var(--split);border-left:2px solid white;height:100%;filter:drop-shadow(0 2px 5px #08131799)}
+i::after{content:'‹   ›';position:absolute;top:50%;transform:translate(-52%,-50%);width:41px;height:41px;line-height:37px;text-align:center;border-radius:50%;background:white;color:#122536;font-size:25px;font-weight:600}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}figure:focus-within{outline:3px solid #8af3d8}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+p{margin:0;color:#bfd0d9;font-size:14px}
+@media(max-width:780px){button{font-size:13px;padding:6px 11px}nav{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Ocean Drive</h1><a href="../index.html">Open the scene ↗</a></header>
+<figure>
+<img id="now" src="sedan.jpg" alt="Updated sedan on Collins Avenue">
+<img id="old" src="before/sedan.jpg" alt="Earlier sedan on Collins Avenue">
+<span>Before</span><span>After</span><i aria-hidden="true"></i>
+<input type="range" value="35" min="0" max="100" aria-label="Amount of earlier view visible">
+</figure>
+<footer><nav aria-label="Viewpoint"></nav><p>Drag the divider to compare the two renders.</p></footer>
+</main>
+<script>
+const range=document.querySelector('input'),figure=document.querySelector('figure')
+const labels={sedan:'Sedan',suv:'SUV',sports:'Fastback',cab:'Taxi',corner:'Corner shops',avenue:'Collins Avenue',storefront:'Colony Hotel'}
+range.oninput=()=>figure.style.setProperty('--split',range.value+'%')
+for(const [id,name] of Object.entries(labels)){
+  const button=document.createElement('button')
+  button.textContent=name
+  button.setAttribute('aria-pressed',String(id==='sedan'))
+  button.onclick=()=>{
+    for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button))
+    for(const key of ['old','now']){
+      const img=document.getElementById(key)
+      img.src=(key==='old'?'before/':'')+id+'.jpg'
+      img.alt=(key==='old'?'Earlier view of ':'Updated view of ')+name
+    }
+  }
+  document.querySelector('nav').append(button)
+}
+</script>
+</body>
+</html>

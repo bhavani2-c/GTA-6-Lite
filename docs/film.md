@@ -2,9 +2,9 @@
 
 [Download the film with sound](https://github.com/bhavani2-c/GTA-6-Lite/raw/refs/heads/main/previews/Ocean-Drive-1080p.mp4) · [Back to the game](../README.md)
 
-The 40-second film contains 21 shots and 1,200 frames at 1920 × 1080. [The director](../tools/director.js) moves a virtual camera through the running Three.js scene at a fixed 30 steps per second. Recording the WebGL canvas keeps the interface out of the frame.
+The 40-second film contains 22 shots and 1,200 frames at 1920 × 1080. [The director](../tools/director.js) moves a virtual camera through the running Three.js scene at a fixed 30 steps per second. Recording the WebGL canvas keeps the interface out of the frame.
 
-For the film, the director stages extra pedestrians and passing traffic. [Twilight lighting and gulls](../tools/film-light.js) and [camera focus, rotor blur and boat details](../tools/lens.cjs) are part of the capture process. They leave the playable game unchanged.
+For the film, the director stages extra pedestrians and passing traffic. [Twilight lighting and gulls](../tools/film-light.js) and [camera focus and boat details](../tools/lens.cjs) are part of the capture process. The helicopter, rotor blur and flight instruments come from the [playable game](../src/helicopter.js).
 
 | Time | Sequence |
 | --- | --- |
@@ -14,7 +14,10 @@ For the film, the director stages extra pedestrians and passing traffic. [Twilig
 | 19–24.5 s | A jump over the seawall, a foot pursuit and a close pass by the police cruiser |
 | 24.5–29.5 s | Gulls above the marina and a run along the beach past the lifeguard tower |
 | 29.5–33.5 s | A swim at sunset from two water-level angles |
-| 33.5–40 s | Lift-off, a flight over the palms and the Atlantic horizon |
+| 33.5–35.5 s | The Bayside Air helicopter lifts off from the beach helipad |
+| 35.5–37.5 s | The view from the pilot’s seat tilts up from the controls to the coastline |
+| 37.5–38.5 s | A side view over the palms and hotels |
+| 38.5–40 s | The camera pulls back as the helicopter flies into the sunset |
 
 ## Soundtrack
 

@@ -74,7 +74,7 @@ function filmLight(){
   }
   const col=(a,b)=>new T.Color(a).lerp(new T.Color(b),sky.value)
   return function light(shot,u){
-    peninsula.visible=['launch','flying','horizon'].includes(shot)
+    peninsula.visible=['launch','pilot','flying','horizon'].includes(shot)
     const d=sky.value=shot==='colony'?.83:['coupe','marquee','tail','jump','foot','chase','siren'].includes(shot)?1:0
     scene.fog.color.copy(col(0xffbf95,0x584478))
     scene.fog.density=d?.008:.0058

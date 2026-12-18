@@ -36,13 +36,13 @@ function director(){
   }
   const encode=()=>canvas.toDataURL('image/jpeg',.973)
   // Frame boundaries double as musical cues. The two pursuit cameras
-  // share one continuous car simulation, as do the three helicopter shots.
+  // share one continuous car simulation, as do the four helicopter shots.
   const shots=[
     ['coast',75],['cockpit',75],['door',60],['cafe',45],['friends',33],['skate',57],
     ['colony',60],['coupe',60],['marquee',60],['tail',45],
     ['jump',45],['foot',45],['chase',45],['siren',30],
     ['regatta',78],['strand',72],['swim',75],['sunlit',45],
-    ['launch',60],['flying',90],['horizon',45]
+    ['launch',60],['pilot',60],['flying',30],['horizon',45]
   ]
   const cuts=Object.fromEntries(shots.map(([k,n],i)=>[String(i+1).padStart(2,'0')+'-'+k,n]))
   const run=(fast=false)=>keys={KeyW:true,ShiftLeft:fast}
@@ -89,7 +89,8 @@ function director(){
       case 'swim':place(42,2,-.13);run(true);prep(26);break
       case 'sunlit':keys={KeyW:true};break
       case 'launch':place(25.43,55,-PI/2);flight.board();prep(14);break
-      case 'flying':run();break
+      case 'pilot':flight.resetView(true);first=true;run();break
+      case 'flying':flight.resetView();run();break
       case 'horizon':keys={KeyW:true};break
     }
   }
@@ -98,7 +99,7 @@ function director(){
     birds(name,u)
     const focus={coast:[6,.97],cockpit:[3,.35],door:[4.88,.96],cafe:[3.54,1.15],friends:[2.88,1.35],
       skate:[3.38,.98],coupe:[5.32,1.25],tail:[5.5,.71],jump:[3.67,.91],foot:[3.61,.82],chase:[6.68,.85],
-      siren:[6.14,1.29],swim:[2.53,.82],sunlit:[2.31,.56],launch:[10,.51]}
+      siren:[6.14,1.29],swim:[2.53,.82],sunlit:[2.31,.56],launch:[9.4,.43],flying:[10.1,.38]}
     camera.userData.focus=focus[name]
     const {x,y,z}=flight.pos
     const actor=(dx,h,dz,aim,fov)=>lens(p.x+dx,h,p.z+dz,p.x,aim,p.z,fov)
@@ -133,9 +134,26 @@ function director(){
       case 'strand':lens(36.3+.77*u,2.02+2.3*u,-7.14-4.44*u,27.89,.76,-2.05-6.26*u,42,.012);break
       case 'swim':actor(1.29+.89*u,-.079+.29*u,-2.28+1.2*u,p.buoy+.11,37);break
       case 'sunlit':actor(-1.04-.38*u,.01-.063*u,1.87+.58*u,p.buoy+.22,35);break
-      case 'launch':lens(x-6.78+u*1.91,y+1.82+u,z-8.8,x,y+1.49,z,44);break
-      case 'flying':lens(x+12.95*cos(1.32*u),y+3.71+2.36*u,z+12.95*sin(1.32*u),x,y+.71,z-.87,48);break
-      case 'horizon':lens(x-3-u*4,y+3.4+u*2,z+16+u*13,x-3,y+.31,z-5,39);break
+      case 'launch':
+        lens(x-7.4-1.41*u,y+1.69+1.46*u,z-7.71+4.28*u,x,y+1.76,z+.84,27.8+4.12*u,.016*u)
+        break
+      case 'pilot':{
+        // Start on the flight controls and tilt up into the sun. The base
+        // camera is the game's pilot view, attached to the banking cabin.
+        const rise=smoothstep(u,-.13,.84)
+        camera.rotateX(-.368+.45*rise)
+        camera.rotateY(.139-.166*rise)
+        camera.fov=79.5-9*rise
+        camera.updateProjectionMatrix()
+        camera.updateMatrixWorld()
+        break
+      }
+      case 'flying':
+        lens(x+10.7*cos(u*.69-.51),y+2.44+1.02*u,z+10.7*sin(u*.69-.51),x,y+1.901,z+1.11,32.6+2*u,-.034+.05*u)
+        break
+      case 'horizon':
+        lens(x-4.9-3.32*u,y+3.68+u*2.32,z+14.3+12.65*u,x-2.37,y+.99,z-3.69,39)
+        break
     }
   }
   let current='',next=0
@@ -154,6 +172,11 @@ function director(){
     if(current!==name){setup(shot);current=name;next=0}
     const end=i<0?n-1:i
     for(;next<=end;next++){
+      if(shot==='launch'&&next===30)run()
+      if(shot==='pilot'){
+        keys.KeyA=(next>=14&&next<18)||(next>=29&&next<33)
+        keys.KeyD=next>=19&&next<27
+      }
       if(shot==='jump'&&next===6)walker.jump(yaw)
       if(shot==='chase'&&next===27)keys={}
       tick(next===end&&capture?()=>shoot(shot,next/(n-1)):null)

@@ -315,6 +315,15 @@ export async function actors(scene){
       if(!first)hair.fit(body,obj.matrix)
       banks[0].push(body,obj.matrix,shirt??6,t,0,first,0,!first)
     },
+    patrol(q,t){
+      const bank=banks[variants[16]],officer=q.driverPose??=new Pose(bank.bones)
+      q.unit.updateMatrixWorld(true)
+      obj.rotation.set(0,PI,0);obj.scale.setScalar(.925)
+      obj.position.set(-.396,.488-officer.j.Hips.from.y*.925,.053)
+      obj.updateMatrix();obj.matrix.premultiply(q.unit.matrixWorld)
+      officer.drive(q,obj.matrix,t)
+      bank.push(officer,obj.matrix,16,t,0,false)
+    },
     person(p,t,distance){
       const bank=p.controlled?banks[0]:banks[variants[p.style]+(distance>14?4:0)]
       const pose=p.controlled?body:(p.pose??=new Pose(bank.bones))

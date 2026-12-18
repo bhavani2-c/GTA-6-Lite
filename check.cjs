@@ -46,13 +46,13 @@ const url=pathToFileURL(__dirname+'/index.html').href
    console.log('All seven pairs loaded and divider moved.')
    return
  }
- if(['residents','city','route','coupe','gait','detail','signals','follow','town','collision','beach','flight','journey','review','swimming','chase','patrol','escape','recovery','seaclip','newclip'].includes(name)){
+ if(['residents','city','route','coupe','gait','detail','signals','follow','town','collision','beach','flight','journey','review','swimming','chase','patrol','harbor','escape','recovery','seaclip','newclip'].includes(name)){
    const {build}=require('esbuild'),fs=require('node:fs')
    const source=fs.readFileSync('src/main.js','utf8')+
    `
 window.stage=(x,z,a,ride=false,seat=false,angle=.031)=>{
   keys={};motor.park();driving=ride;cockpit=seat
-  thirdPerson=${name==='follow'||name==='route'||name==='coupe'||['town','collision','beach','review','journey','swimming','chase','patrol','escape','recovery','seaclip','newclip'].includes(name)}
+  thirdPerson=${name==='follow'||name==='route'||name==='coupe'||['town','collision','beach','review','journey','swimming','chase','patrol','harbor','escape','recovery','seaclip','newclip'].includes(name)}
   if(ride){cp.set(x,0,z);car.root.rotation.y=a}
   else {walker.reset(x,z,a+Math.PI);yaw=a;pitch=angle;prevAxis='';lastLook=0}
   first=true;mounting=0
@@ -457,6 +457,30 @@ window.positionForReview=(id,dx,dz)=>{
    assert.equal((await pursuit()).heat,0)
    assert.equal((await pursuit()).held,false)
    await hold('w',753);await shot('released')
+ }
+ if(name==='harbor'){
+   for(const z of [-48,-241]){
+     await stage(-264.796,z-.922,0)
+     await key('x');await wait(828)
+     assert.equal((await state()).action,'sit','Bench on pier '+z)
+     await shot('dockseat'+z)
+     await key('x')
+     await stage(-267.83,z,Math.PI/2)
+     await key('x');await wait(600)
+     assert.equal((await state()).action,'fish','Casting from pier '+z)
+     await key('Escape')
+   }
+   await stage(-257.071,-47.5,.048);await shot('yachts')
+   await stage(-146.218,-32.342,-1.88);await shot('patrol-detail')
+   await stage(-145.355,-134.841,-Math.PI/2,false,false,-.266);await shot('mirage')
+   await stage(-144,-141.155,-Math.PI/2)
+   await p.keyboard.down('w')
+   try{
+     await p.waitForFunction(()=>window.state().wx> -138,null,{timeout:8000})
+   }finally{
+     await p.keyboard.up('w');console.log('North entrance',await state())
+     await shot('north-aisle')
+   }
  }
  if(name==='patrol'){
    await stage(2,6.2,0,true)

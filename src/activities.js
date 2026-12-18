@@ -48,13 +48,13 @@ export function activities(scene,walker,ui,sound,report){
   function nearby(){
     if(a)return a.type==='fish'?{label:a.t>a.bite?'Reel in!':'Waiting for a bite · Esc to cancel'}:a.type==='sit'?{label:'Stand up'}:null
     if(walker.busy)return null
-    if(pos.x>=32.3||pos.x< -265&&onPier(pos.z))return {type:'fish',label:'Cast a line'}
     let best=1.93,q=null
     for(const s of [...stations,...seats]){
       const r=distance(pos,s)
       if(r>=best||s.type==='sit'&&residents.some(n=>n.seated&&distance(n,s)<.5))continue
       best=r;q=s
     }
+    if(pos.x>=32.3||pos.x< -265&&onPier(pos.z)&&best>1.41)return {type:'fish',label:'Cast a line'}
     if(!q&&p.ground<0&&Math.abs(pos.x-26.64)<1.92&&Math.abs(wrap(pos.z+6.71))<1.65)return {type:'climb',label:'Climb the deck'}
     return q
   }

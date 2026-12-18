@@ -41,7 +41,7 @@ You start outside the Colony. Press **R** to turn on the radio, tap **C** for th
       <strong>Behind the wheel</strong><br><sub>Switch to the driver’s seat with <kbd>C</kbd>.</sub>
     </td>
     <td align="center" width="33%" valign="top">
-      <a href="docs/images/chase.webp"><img src="docs/images/chase.webp" width="100%" alt="A patrol car follows the red coupe through a junction"></a><br>
+      <a href="docs/images/chase.webp"><img src="docs/images/chase.webp" width="100%" alt="South Beach patrol cruiser crossing a junction with blue lights flashing"></a><br>
       <strong>Beach Police</strong><br><sub>Hold <kbd>B</kbd> to check the road behind you.</sub>
     </td>
   </tr>
@@ -55,14 +55,14 @@ You start outside the Colony. Press **R** to turn on the radio, tap **C** for th
       <strong>Kirana Market</strong><br><sub>Buy mango juice for a sprint boost.</sub>
     </td>
     <td align="center" width="33%" valign="top">
-      <a href="docs/images/cinema.webp"><img src="docs/images/cinema.webp" width="100%" alt="An animated sunset on the cinema screen"></a><br>
+      <a href="docs/images/cinema.webp"><img src="docs/images/cinema.webp" width="100%" alt="A red coupe passes the illuminated Mirage Cinema marquee and ticket booth"></a><br>
       <strong>Mirage Cinema</strong><br><sub>Step into the screening room on Washington Avenue.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%" valign="top">
-      <a href="docs/images/fishing.webp"><img src="docs/images/fishing.webp" width="100%" alt="A fishing rod at sunset over the ocean"></a><br>
-      <strong>Shore fishing</strong><br><sub>Cast with <kbd>X</kbd> and wait for the float to dip.</sub>
+      <a href="docs/images/marina.webp"><img src="docs/images/marina.webp" width="100%" alt="The wooden pier between two yachts at Sunset Marina"></a><br>
+      <strong>Sunset Marina</strong><br><sub>Sit on a bench or cast from the pier with <kbd>X</kbd>.</sub>
     </td>
     <td align="center" width="33%" valign="top">
       <a href="docs/images/swim.webp"><img src="docs/images/swim.webp" width="100%" alt="A front crawl leaving a trail of foam"></a><br>

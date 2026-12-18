@@ -2,9 +2,9 @@
 // Shapes, paint, glazing and instruments are built here for the offline game.
 import * as T from 'three'
 import {flightControls,pilotScale,seat} from './flight-controls.js'
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {Parts} from './parts.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {Batch,group,canvas,patch,mesh,quad,ball,solid,unlit,rgb,PI,TAU,sin,cos,smoothstep,V} from './core.js'
+import {group,canvas,patch,mesh,quad,ball,solid,unlit,PI,TAU,sin,cos,smoothstep,V} from './core.js'
 
 const ivory=0xfff9e9, scarlet=0xe3371b, ochre=0xffb23c, navy=0x10253b,
   charcoal=0x202530, rubber=0x0c1018, steel=0xadb5b9, alloy=0xebedf0
@@ -14,39 +14,6 @@ const chrome=solid({metalness:.84,roughness:.25,side:T.DoubleSide})
 const lights=unlit(0xffffff,3.4)
 const round=new T.CylinderGeometry(.5,.5,1,20)
 const sides=[-1,1]
-
-// Fuse the small fittings by finish. Even curved tubes, hinges, seats and
-// blade grips share a handful of draw calls. The second aircraft reuses them.
-class Parts extends Batch{
-  soft(m,c,x,y,z,w,h,d,r,rx=0,ry=0,rz=0){
-    this.add(new RoundedBoxGeometry(w,h,d,1,r),m,c,x,y,z,1,1,1,rx,ry,rz)
-  }
-  line(m,c,points,width,n=points.length*3){
-    const path=new T.CatmullRomCurve3(points.map(p=>V(...p)))
-    this.add(new T.TubeGeometry(path,n,width/2,8,false),m,c,0,0,0)
-  }
-  flush(){
-    const bins=new Map()
-    for(const {g,m,a,colors} of this.sets.values()){
-      if(!bins.has(m))bins.set(m,[])
-      for(let i=0;i<a.length;i++){
-        const part=g.clone().applyMatrix4(a[i])
-        const n=part.attributes.position.count,attr=new Float32Array(n*3),color=rgb(colors[i])
-        for(let j=0;j<n;j++)color.toArray(attr,3*j)
-        part.setAttribute('color',new T.BufferAttribute(attr,3))
-        if(!part.index)part.setIndex(Array.from({length:n},(_,k)=>k))
-        // No per-primitive group information is needed on the finished part.
-        bins.get(m).push(part)
-      }
-    }
-    for(const [m,parts] of bins){
-      const mat=m.clone()
-      mat.vertexColors=true
-      mesh(this.parent,mergeGeometries(parts),mat,0,0,0,!m.isMeshBasicMaterial,!m.isMeshBasicMaterial)
-    }
-    this.sets.clear()
-  }
-}
 
 // Longitudinal stations [z, half-beam, crown, keel]. Hermite interpolation
 // keeps the windshield, door pillars and livery on exactly the same surface.

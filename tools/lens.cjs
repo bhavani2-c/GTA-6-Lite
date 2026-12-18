@@ -4,23 +4,6 @@ const fs = require('node:fs')
 module.exports = {
   name:'cinema-lens',
   setup(build) {
-    // The pier fly-by sees the stern straight on. Close the transom, add
-    // a teak step, a rub rail and an orange lifering below the cabin.
-    build.onLoad({filter:/\/city\.js$/},({path})=>({
-      contents:fs.readFileSync(path,'utf8')
-        .replace('function marina(b,i){', `
-          const transom=patch(22,2,(u,v)=>[cos(u*PI)*(.78+.22*sin(u*PI)),.74-.88*v*sin(u*PI),3.6])
-          const buoy=new T.TorusGeometry(.186,.049,8,24)
-          function marina(b,i){`)
-        .replace('b.add(hull,boat,milk,x,-.426,z,s,s,s)',`
-          b.add(hull,boat,milk,x,-.426,z,s,s,s)
-          b.add(transom,boat,milk,x,-.426,z,s,s,s)
-          b.box(wood,0xb37e48,x,-.426+.29*s,z+3.76*s,1.42*s,.08,.43*s)
-          b.box(metal,0x16385a,x,-.426+.65*s,z+3.609*s,1.59*s,.067,.027)
-          b.add(buoy,matte,0xff541b,x+.346*s,.492,z+1.821,s,s,s)
-          b.box(wood,0xe4c49e,x,-.426+.661*s,z+3.22*s,1.59*s,.122,.75*s)
-        `)
-    }))
     build.onLoad({filter:/\/lighting\.js$/},({path})=>{
       const contents=fs.readFileSync(path,'utf8')
         .replace('const uniforms={frame:', 'const uniforms={lens:{value:new T.Vector2()},frame:')

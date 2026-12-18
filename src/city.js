@@ -1,5 +1,7 @@
+import {mirage} from './mirage.js'
+import {boardwalk,moorings} from './marina.js'
 import * as T from 'three'
-import {time,Batch,canvas,mesh,patch,solid,unlit,group,quad,shadow,blocker,rand,pick,PI,TAU,cos,sin} from './core.js'
+import {time,Batch,canvas,mesh,solid,unlit,group,quad,shadow,blocker,rand,pick,PI,TAU,cos,sin} from './core.js'
 import {wall,matte,polished,windows,light,metal,paving,grass,wood,stone,road,paint} from './surfaces.js'
 import {venue} from './venues.js'
 import {auditorium} from './auditorium.js'
@@ -307,20 +309,7 @@ function cinema(b,x,z){
     for(let j=-1;j<=1;j++)b.box(wall,milk,face-1.194,7.13,z+s*10.5+j*.49,.23,12.57,.26)
     building(face-.395,b.parent.userData.offset+z+s*10.5,1.534,4.219)
   }
-  b.box(wall,0xb04156,face-.821,9.38,z,1.732,14.01,3.21)
-  for(let k=-5;k<=5;k++)b.box(wall,milk,face-.922,8+k*.26,z,1.34,.105,17.2)
-  for(let k=-1;k<=1;k++)b.box(neon,0xfe947d,face-1.701,10.256,z+k*.624,.036,11.043,.071)
-  b.box(wall,0xe5c676,face-1.673,4.81,z,4.01,1.89,20.86)
-  b.box(wall,0xbd4753,face-1.91,3.86,z,4.65,.37,21.23)
-  for(let s of [-1,1]){
-    b.box(neon,0xffc788,face-1.94,4.83+s*1.041,z,4.75,.093,21.33)
-    sign(b,'MIRAGE',face-1.738,4.81,z+s*10.489,3.79,1.46,s>0?0:PI,'#ac2841','#fff092',true)
-  }
-  sign(b,'M I R A G E',face-1.942,8.12,z,13.3,2.842,-PI/2,'#a92841','#fff2b1',true)
-  sign(b,'TONIGHT   •   MIDNIGHT SURF   •   8 PM',face-3.752,4.82,z,20.31,1.57,-PI/2,'#f9e4b2','#33212c')
-  b.cyl(wall,0x953a49,face-.783,1.62,z,3.05,3.05,3.05)
-  b.cyl(glass,0x749298,face-.783,2.29,z,3.072,1.493,3.072)
-  blocker(b,face-.783,z,1.52)
+  mirage(b,face,z,sign)
 }
 function market(b,x,z){
   // Open-sided pavilion with two clear public aisles, lit produce stalls and a rear arcade.
@@ -418,11 +407,6 @@ function recreation(b,x,z,courts){
   b.box(wood,0x4c3729,x+25.9,.803,z-5.1,.157,1.51,5.8)
   building(x+25.9,b.parent.userData.offset+z-5.1,.25,5.8)
 }
-const hull=patch(22,18,(u,v)=>{
-  const y=Math.sin(u*PI),d=.78+.22*y
-  const f=v*2-1
-  return [cos(u*PI)*d*Math.pow(1-Math.pow(Math.max(0,-f),3),.6),.57-y*.88+.17*f*f,f*3.6]
-})
 function marina(b,i){
   const center=b.parent.userData.offset
   // West-facing docks on the sheltered side of the island.
@@ -442,55 +426,24 @@ function marina(b,i){
   }
   if(pier!==90){
     for(let s of [-1,1])b.cyl(metal,ink,-244.62,.696,pier+s*2.861,.123,1.161,.123)
-    b.box(wood,0xba8458,-256.8,-.041,pier,24.51,.37,5.48)
-    for(let k=0;k<78;k++)b.box(wood,0x886446,-245.06-k*.307,.148,pier,.021,.02,5.479)
-    for(let s of [-1,1]){
-      for(let k=0;k<8;k++){
-        b.cyl(wood,0x724c32,-245.24-3.29*k,.108,pier+s*2.601,.279,2.313,.279)
-        b.cyl(metal,milk,-245.24-3.29*k,1.27,pier+s*2.601,.282,.143,.282)
-      }
-      b.box(wood,0xbf8358,-256.9,1.035,pier+2.561*s,24.12,.141,.146)
-    }
+    boardwalk(b,pier,i)
     for(let s of [-1,1]){
       b.box(wood,0x6f4531,-245.09,2.022,pier+s*2.617,.213,3.92,.188)
       b.box(light,0xffc676,-245.09,4.1,pier+s*2.617,.238,.221,.24)
     }
     b.box(wood,0x784226,-245.17,3.574,pier,.262,1.08,5.92)
-    sign(b,i===0?'SUNSET MARINA':'BAYSIDE PIER',-244.98,3.58,pier,5.659,.911,PI/2,night,'#ffd477',true)
-  }
-  for(let k=0;k<7;k++){
-    const z=-43+14*k,x=-252-(k%2)*8.91
-    if(Math.abs(z-pier)<7.2)continue
-    const s=rand(.91,1.29)
-    b.add(hull,boat,milk,x,-.426,z,s,s,s)
-    b.box(wall,0xf1ede1,x,.116,z,1.88*s,.13,5.68*s)
-    b.box(wall,0xf6f3e3,x,.44,z+.209,1.688*s,.591,3.12)
-    b.box(glass,0x23303e,x,.941,z+.187,1.476*s,.648,2.563)
-    b.box(wall,milk,x,1.33,z+.15,1.651*s,.137,2.87)
-    b.cyl(polished,milk,x,5*s,z-.7,.082,9.7*s,.082)
-    for(let a of [-1,1]){
-      b.rod(metal,milk,[x,9.62*s,z-.7],[x,.127,z+a*2.91*s],.021)
-      b.cyl(matte,0x374665,x+a*.992*s,.018,z+.41,.256,.718,.231)
+    for(const s of [-1,1]){
+      sign(b,i===0?'SUNSET MARINA':'BAYSIDE PIER',-245.17+s*.152,3.58,pier,5.659,.911,s*PI/2,night,'#ffd477',true)
+      b.box(polished,brass,-245.17,3.574+s*.541,pier,.321,.045,5.986)
     }
-    if(k%2===0){
-      b.box(matte,0xc5493d,x,8.39*s,z-.237,.042,.376,.91)
-      b.add(sail,canvasCloth,k%4===0?milk:0xf5c37e,x,1.84,z-.69,1,7.51*s-1.84,3.15*s)
-      b.rod(metal,milk,[x,1.84,z-.69],[x,1.84,z+2.48*s],.087)
-    }
-    for(let j=-2;j<3;j++)b.box(polished,milk,x,1.04,z+.19+j*.52,1.489*s,.63,.057)
-    b.rod(metal,bronze,[x-.868*s,.151,z-2.39*s],[x-.868*s,.772,z-2.39*s],.042)
-    b.rod(metal,bronze,[x+.868*s,.151,z-2.39*s],[x+.868*s,.772,z-2.39*s],.042)
   }
+  moorings(b,pier,i)
   for(let k=-2;k<=2;k++){
     const away=Math.abs(20*k+4.13-pier)<5.4?9.24:4.13
     palm(b,-242.87,20*k+away,rand(7.35,10.88),.141,k%2===0)
     if(Math.abs(pier-20*k)>4)shrub(b,-243,20*k,.98)
   }
 }
-const canvasCloth=solid({side:T.DoubleSide,roughness:.796})
-const sail=patch(9,12,(u,v)=>[sin(u*PI)*.69*(1-v),v,(1-v)*u+.03])
-const boat=solid({side:T.DoubleSide,roughness:.258,metalness:.16})
-
 function tile(b,c,i,kit){
   const right=aves[c],left=aves[c+1],center=(left+right)/2
   const plaza=c===2&&i===5||c===1&&i===4
@@ -564,6 +517,7 @@ export function districts(scene,kit){
       const dz=wrap(o.userData.offset-z)
       o.position.z=z+dz
       o.visible=Math.abs(dz)<262&&Math.abs(cx-x)<range&&Math.abs(dz)+Math.abs(cx-x)<345
+      if(o.visible&&o.userData.tide)o.userData.tide(x,dz,time.value)
     }
   }
 }

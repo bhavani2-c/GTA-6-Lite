@@ -407,7 +407,7 @@ function draw(now){
   $('boot')?.remove()
   adapt(dt)
 }
-people(scene).then(update=>{
+people(scene,fleet).then(update=>{
   populate=update
   last=performance.now()
   renderer.setAnimationLoop(draw)

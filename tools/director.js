@@ -126,11 +126,11 @@ function director(){
       case 'chase':vehicle(3.45-2*u,.8+.6*u,-7.4+.76*u,.88,36);break
       case 'siren':{
         const q=fleet.units.find(k=>k.alert&&Math.abs(wrap(k.z-cp.z))<34&&Math.abs(k.x-cp.x)<9)
-        if(q)lens(q.x+5.54,.52+.42*u,q.z-4.2+u*2.46,q.x,1.01,q.z-.36,33,.044)
+        if(q)lens(q.x+5.76,.61+.53*u,q.z-4.92+u*2.68,q.x,.94,q.z-.29,33,.031)
         else vehicle(3.88,.75,4.9,1.15,45)
         break
       }
-      case 'regatta':lens(-262.19+2.5*u,1.9+1.16*u,-41.85-.92*u,-256.73-.78*u,1.16+.19*u,-49.56-1.39*u,41,-.016);break
+      case 'regatta':lens(-262.63+3.32*u,2.51+1.8*u,-41.54-.81*u,-256.73-1.27*u,1.33+.07*u,-50.024-1.39*u,44,-.009);break
       case 'strand':lens(36.3+.77*u,2.02+2.3*u,-7.14-4.44*u,27.89,.76,-2.05-6.26*u,42,.012);break
       case 'swim':actor(1.29+.89*u,-.079+.29*u,-2.28+1.2*u,p.buoy+.11,37);break
       case 'sunlit':actor(-1.04-.38*u,.01-.063*u,1.87+.58*u,p.buoy+.22,35);break

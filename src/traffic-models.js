@@ -1,3 +1,4 @@
+import {patrolBody,patrolGlass} from './cruiser.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -34,7 +35,8 @@ function profile(points){
 const factory=new T.Object3D()
 const cylinder=new T.CylinderGeometry(.5,.5,1,32)
 const lens=new T.SphereGeometry(.5,16,11)
-export function makeCar(style){
+export function makeCar(style,patrol=false){
+  const glazing=patrol?patrolGlass:glass
   const suv=style===1,gt=style===2,cab=style===3
   const L=[2.363,2.385,2.245,2.41][style],R=radii[style],A=axles[style],X=tracks[style]
   const tyreDepth=suv?.241:.217,lip=R+.036
@@ -154,7 +156,7 @@ export function makeCar(style){
     const p=edge(z,1)
     return [t*p[0],p[1]+(.051-.009*rise(z))*(1-t*t)+.013*(1-t**8),z]
   }
-  for(const [m,a,b] of [[glass,start,from],[paint,from,to],[glass,to,finish]]){
+  for(const [m,a,b] of [[glazing,start,from],[paint,from,to],[glazing,to,finish]]){
     add(m,patch(18,22,(u,v)=>canopy(lerp(b,a,v),u*2-1)))
   }
   for(let s of [-1,1]){
@@ -162,7 +164,7 @@ export function makeCar(style){
       const [x,y]=edge(z,k)
       return [s*(x+off),y,z]
     }
-    add(glass,patch(52,6,(u,v)=>side(lerp(start,finish,s>0?1-u:u),v)))
+    add(glazing,patch(52,6,(u,v)=>side(lerp(start,finish,s>0?1-u:u),v)))
     line(paint,0,coords(40,u=>side(lerp(start,finish,u),1)),.031,47)
     line(nickel,suv?seal:silver,coords(40,u=>side(lerp(start,finish,u),0,.008)),.015,44)
     line(nickel,suv?seal:silver,coords(40,u=>side(lerp(start+.045,finish-.036,u),.938,.014)),.009,46)
@@ -282,5 +284,6 @@ export function makeCar(style){
     round(dark,black,0,ceiling+.104,.171,.521,.166,.224,.039)
     for(let s of [-1,1])add(taxi,quad,0,0,ceiling+.109,.171+s*.115,.464,.138,1,0,s>0?0:PI)
   }
+  if(patrol)patrolBody({add,box,round,oval,line,cap,flank,deck,canopy,dark,nickel,lamps})
   return [...parts].map(([m,geos])=>[mergeGeometries(geos),m])
 }

@@ -1,3 +1,4 @@
+import {strobes,patrolWheels} from './cruiser.js'
 import * as T from 'three'
 import {makeCar,paint,axles,radii,tracks} from './traffic-models.js'
 import {PI,V,cos,sin,abs,clamp,lerp,wrap,cube,shade,quad,solid,mesh,canvas,unlit,group} from './core.js'
@@ -72,7 +73,8 @@ export function traffic(scene,coupe){
   const models=Array.from({length:4},(_,k)=>makeCar(k).map(([g,m])=>batch(scene,g,m)))
   const shadows=batch(scene,quad,shade,64*5)
   const spokes=batch(scene,cube,solid({color:0xc5c5c6,roughness:.26,metalness:.86}),64*4*8)
-  const groups=[...models.flat(),shadows,spokes],cars=[]
+  const patrol=makeCar(0,true).map(([g,m])=>batch(scene,g,m,16))
+  const groups=[...models.flat(),...patrol,shadows,spokes],cars=[]
   const parked=(x,z,a,style,color)=>cars.push({x,z,a,style,color,w:.977,d:2.434,odometer:0})
   const cruise=(route,start,speed,style,color)=>{
     const q={...route(start),style,color:style===3?0xffb917:color,w:.979,d:2.437,route,odometer:start,speed,pace:speed}
@@ -102,40 +104,29 @@ export function traffic(scene,coupe){
   cruise(circuit(1,4),81,7.66,3,0xf3ae2e)
   cruise(circuit(0,3),255,6.94,1,0x2e4a52)
   cruise(circuit(2,2),24,8.21,0,0x87a698)
-  // Reuse the sedan geometry, with independent reflective door markings and strobes.
+  // Patrol sedans share the custom body, each has independent emergency lights.
   const moving=cars.filter(q=>q.route)
   parked(-147.19,-30.9,0,0,0xf9fbfd)
   const units=[cars.at(-1),...moving.filter(q=>q.style===0).slice(0,3)]
-  const stripe=solid({map:canvas(768,176,(c,w,h)=>{
-    c.fillStyle='#162938';c.fillRect(0,0,w,h)
-    c.fillStyle='#dbb986';c.fillRect(0,8,w,7);c.fillRect(0,h-15,w,7)
-    c.fillStyle='white';c.textAlign='center';c.font='italic 900 105px Arial';c.fillText('POLICE',384,108)
-    c.font='bold 34px Arial';c.fillText('S O U T H    B E A C H',384,148)
-  })})
   const flare=canvas(128,128,c=>{
     const halo=c.createRadialGradient(64,64,0,64,64,64)
     for(const [u,a] of [[0,1],[.075,.67],[.2,.23],[.46,.062],[1,0]])halo.addColorStop(u,'rgba(255,255,255,'+a+')')
     c.fillStyle=halo;c.fillRect(0,0,128,128)
   })
   function livery(q){
-    q.color=0xe8ece9
+    q.color=0x142238
     const o=q.unit=group(scene)
-    mesh(o,cube,solid({color:0x19212c}),0,1.527,.06).scale.set(1.14,.068,.218)
+    patrolWheels(q)
     q.lights=[]
     for(const k of [-1,1]){
-      const tag=mesh(o,quad,stripe,k*.971,.758,.02,false)
-      tag.rotation.y=k*PI/2;tag.scale.set(1.825,.399,1)
-      const bar=mesh(o,cube,unlit(k===1?0x167aff:0xfe1638),k*.313,1.59,.061)
-      bar.scale.set(.52,.082,.196)
+      const bar=strobes(o,k)
       const glow=new T.Sprite(new T.SpriteMaterial({map:flare,color:k>0?0x1259ff:0xff143d,
         transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
-      glow.position.copy(bar.position);glow.position.y+=.048
-      glow.scale.set(2.47,1.49,1);o.add(glow)
+      glow.position.set(k*.499,1.556,.049)
+      glow.scale.set(1.86,.912,1);o.add(glow)
       const reflection=mesh(o,quad,unlit(k>0?0x164aff:0xf61a3a,1,{map:flare,
         transparent:true,depthWrite:false,blending:T.AdditiveBlending}),k*1.53,.052,.13,false,false)
       reflection.rotation.x=-PI/2;reflection.scale.set(5.4,9.3,1)
-      const lamp=mesh(o,cube,bar.material,.426*k,.724,-2.367,false,false)
-      lamp.scale.set(.167,.052,.071)
       q.lights.push({bar,glow,reflection})
     }
   }
@@ -183,8 +174,6 @@ export function traffic(scene,coupe){
     car.root.visible=driving||Math.hypot(cp.x-player.x,cp.z-player.z)<150
     for(const q of units){
       q.unit.visible=Math.hypot(q.x-player.x,wrap(q.z-player.z))<133
-      q.unit.position.set(q.x,0,player.z+wrap(q.z-player.z))
-      q.unit.rotation.set(q.pitch||0,q.a,q.bank||0,'YXZ')
       q.lights.forEach(({bar,glow,reflection},k)=>{
         const flashing=q.alert&&sin(t*15.2+k*PI)>.037
         bar.material.color.setHex(k?0x247aff:0xff1241).multiplyScalar(flashing?9:.63)
@@ -202,7 +191,12 @@ export function traffic(scene,coupe){
       temp.position.set(q.x+impulse*(j?.x||0),0,player.z+dz+impulse*(j?.z||0))
       temp.rotation.set(.056*impulse+(q.pitch||0),q.a+.079*impulse,.047*impulse+(q.bank||0),'YXZ')
       temp.scale.setScalar(1);temp.updateMatrix()
-      for(const o of models[q.style]){
+      if(q.unit){
+        q.unit.position.copy(temp.position);q.unit.quaternion.copy(temp.quaternion)
+        q.wheel.rotation.z=(q.steer||0)*.54
+        for(const hub of q.rims)hub.rotation.x=-q.odometer/radii[0]
+      }
+      for(const o of q.unit?patrol:models[q.style]){
         if(o.material===paint)o.setColorAt(o.count,new T.Color(q.color))
         o.setMatrixAt(o.count++,temp.matrix)
       }
@@ -213,6 +207,7 @@ export function traffic(scene,coupe){
         wMat.makeRotationX(-PI/2).scale(V(.806,1.056,1)).setPosition(s*tracks[q.style],.032,end*axles[q.style])
         shadows.setMatrixAt(shadows.count++,wMat.premultiply(temp.matrix))
       }
+      if(q.unit)continue
       for(let s of [-1,1])for(let end of [-1,1])for(let k=0;k<(q.style===2?5:7);k++){
         const r=radii[q.style],angle=-q.odometer/r+k*2*PI/(q.style===2?5:7)
         wMat.makeRotationX(angle+.097).scale(V(.022,.17,q.style===2?.047:.028))

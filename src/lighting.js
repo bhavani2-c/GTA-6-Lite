@@ -137,7 +137,13 @@ function backgrounds(scene){
         float suds=clamp(rim+curl+.27*shallows+spume.x*.21,0.,1.);
         water=mix(water,vec3(1.4,1.22,.98)*(.76+lace*.42),smoothstep(.76,1.14,suds+lace*.66)*.91);
       }
-      if(pos.x<0.)water=mix(water*.62,vec3(.043,.27,.36),.39)+vec3(.63,.39,.25)*fres;
+      if(pos.x<0.){
+        float glint=smoothstep(.16,.52,w.y+.24*ripples);
+        water=mix(water*.56,vec3(.006,.124,.174),.51);
+        water+=vec3(.61,.333,.173)*fres*(.74+1.38*glint);
+        water+=vec3(.56,.33,.17)*smoothstep(.27,.36,wind.x)*glint;
+        water*=.62+.38*smoothstep(.05,3.,-245.-pos.x);
+      }
       float alpha=1.;
       float swimmerRange=length(uv-swimmer.xy);
       if(swimmer.z>.0&&swimmerRange<8.){
@@ -171,7 +177,7 @@ function backgrounds(scene){
   sea.rotation.x=-PI/2
   sea.renderOrder=-3
   const bay=mesh(scene,new T.PlaneGeometry(1700,2600,135,120),ocean,-1094,-.633,0,false,false)
-  bay.rotation.x=-PI/2
+  bay.rotation.x=-PI/2;bay.renderOrder=-3
   return [sea,bay,bed]
 }
 

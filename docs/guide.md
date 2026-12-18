@@ -22,8 +22,8 @@ Press **N** for the map. Click a pin or **scroll down the destination list** for
 - **Fishing beach and Bayside piers.** Walk right to the surf or the end of either pier. Press **X** to cast. When the float dips and *Reel in!* appears, press **X** again within two seconds. A catch earns $6. Press **Esc** to cancel.
 - **Beach Helipad.** Walk up to the helicopter and press **F** to board. It lifts off automatically. Fly with **W/S**, turn with **A/D**, climb with **Space** and descend with **Q**. Press **C** to switch between the chase camera and the pilot’s seat. Drag to orbit the aircraft or look around the cockpit. Press **Esc** to recenter. Press **F** again to return to the pad, land and get out.
 - **Collins Avenue.** Walk through the open entrances. Look for the **X** prompt near the Kirana Market checkout, Tide Athletic training area or Sol Hotel desk. Mango juice ($3), a set of three squats and hotel rest ($8) give 60, 75 and 90 seconds of faster running respectively. You can also explore the stalls of Collins Market.
-- **Washington Avenue.** Visit the Beach Police front desk to clear a patrol alert. Change shirts or rest at Palm House. Walk through the doors under the Mirage Cinema marquee to see an animated seascape.
-- **Bayside Drive.** At Reef Supply, $2 buys bait for three faster bites. Bay House has a wardrobe and bed. Walk on to the marina or pier. The skyline across the water is scenery.
+- **Washington Avenue.** Visit the Beach Police front desk to clear a patrol alert. Change shirts or rest at Palm House. At Mirage Cinema, follow either red carpet past the box office into the screening room. An animated sunset plays on the big screen.
+- **Bayside Drive.** At Reef Supply, $2 buys bait for three faster bites. Bay House has a wardrobe and bed. Walk to Sunset Marina or Bayside Pier. Press **X** beside a free bench to sit or walk to the end of the pier and cast a line. The boats sway at their moorings and the distant skyline is scenery.
 
 You begin with $32. Purchases, catches, clothing, vehicle damage and alerts last for the current session only. The seven new venues have furnished interiors. Other buildings such as the Colony are landmarks with exterior detail.
 
@@ -85,7 +85,7 @@ npm start
 
 The optional local server listens at [127.0.0.1 on port 4177](http://127.0.0.1:4177/). Rebuild and reload after edits. The tests verify shared near and far skeletons, connected limbs, planted steps, the transition from walking to running, curb height, seated foot height, jumps, climbing, interaction poses, door reaches and hand contact across the steering range. They also check swimming and recovery poses, buoyancy, shore transitions, patrol traffic avoidance and routing across the map seam.
 
-For optional browser checks, make Playwright and Chromium available and run `node check.cjs play` or `node check.cjs movement`. Both use the built file. Modes `follow`, `journey`, `collision`, `town`, `beach`, `review`, `swimming`, `chase`, `patrol`, `escape`, `recovery`, `seaclip` and `newclip` use an in-memory test version with the same modules and additional controls for setting up specific shots. These helpers are excluded from the distributed page. The checks use Metal on macOS and write captures to the system temporary directory by default.
+For optional browser checks, make Playwright and Chromium available and run `node check.cjs play` or `node check.cjs movement`. Both use the built file. Modes `follow`, `journey`, `collision`, `town`, `beach`, `review`, `swimming`, `chase`, `patrol`, `harbor`, `escape`, `recovery`, `seaclip` and `newclip` use an in-memory test version with the same modules and additional controls for setting up specific shots. These helpers are excluded from the distributed page. The checks use Metal on macOS and write captures to the system temporary directory by default.
 
 ## Asset pipeline
 

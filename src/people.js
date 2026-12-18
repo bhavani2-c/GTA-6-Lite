@@ -61,6 +61,20 @@ for(let i=0;i<6;i++)for(let j=0;j<3;j++){
   extra('cory',[8,9,3,14][(j+i)%4],x+4,z-8.44,{across:x+4,range:19,direction:-1,speed:1.31,yaw:-PI/2})
   extra('mira',[14,7,5][j],[-65.93,-143.82,-221.55][j],z-55,{range:23,progress:11,speed:1.32})
 }
+// A cashier behind the circular window, a couple at the box office and
+// patrons out by the posters. Leave both carpeted aisles open.
+extra('lou',7,-141.049,-136,{heading:-PI/2,staff:true})
+extra('mira',1,-142.845,-135.78,{heading:1.773})
+extra('cory',9,-143.191,-136.411,{heading:1.226})
+extra('robin',14,-142.208,-143.64,{heading:-1.257})
+extra('jules',3,-142.942,-143.29,{heading:1.998})
+extra('robin',12,-141.606,-128.409,{heading:1.56})
+for(const z of [-48,-241]){
+  extra('mira',11,-251.38,z-1.945,{seated:true,heading:.24,seatHip:.546})
+  extra('cory',12,-250.608,z-1.008,{heading:-2.38})
+  extra('robin',7,-263.45,z-1.98,{heading:-2.83})
+  extra('jules',9,-267.846,z+.719,{heading:-1.44})
+}
 for(const v of venues){
   if(v.type==='home')continue
   const cop=v.type==='police'
@@ -128,11 +142,15 @@ export function conversationBearing(p,player){
   return p.seated?rest+clamp(delta(rest,yaw),-.99,.99):yaw
 }
 
-export async function people(scene){
+export async function people(scene,fleet){
   const cast=await actors(scene)
   return function update(car,driving,first,player,active,dt,t,speaking,avatar,shirt,flight){
     cast.start(car,driving,first,t,shirt,flight)
     if(avatar)cast.person(avatar,t,0)
+    for(const q of fleet.units){
+      if(q.officer||(!q.route&&!q.response)||!q.unit.visible)continue
+      if(Math.hypot(q.unit.position.x-player.x,q.unit.position.z-player.z)<36)cast.patrol(q,t)
+    }
     for(const p of residents){
       const talk=p===active
       p.talk=damp(p.talk,talk?.59+.34*sin(2*t):0,6,dt)

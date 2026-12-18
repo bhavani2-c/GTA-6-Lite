@@ -106,7 +106,8 @@ function dispatch(key){
     return
   }
   if((transfer||flight.aboard)&&!['KeyH','KeyU','KeyM','Fullscreen','Escape'].includes(key)&&!paused){
-    if(flight.aboard&&key==='KeyF')flight.board()
+    if(flight.aboard&&key==='KeyF'){flight.board();first=true}
+    if(flight.aboard&&key==='KeyC'){flight.resetView(!flight.cockpit);first=true}
     return
   }
   if(key==='KeyN'){
@@ -180,7 +181,7 @@ function dispatch(key){
       break
     }
     case 'Look':if(!driving)requestLook();break
-    case 'Escape':orbit=tilt=lookX=lookY=0;unlock();break
+    case 'Escape':orbit=tilt=lookX=lookY=0;flight.resetView(flight.cockpit);unlock();break
   }
 }
 const gameplay=new Set('KeyW KeyS KeyA KeyD KeyB KeyE KeyF KeyQ KeyV KeyL KeyG KeyJ KeyX KeyH KeyN KeyR KeyC KeyU KeyM ArrowUp ArrowRight ArrowDown ArrowLeft ShiftLeft ShiftRight Space Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Escape Enter'.split(' '))
@@ -208,7 +209,7 @@ canvas.addEventListener('wheel',e=>{
   follow.scroll(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?300:1))
 },{passive:false})
 canvas.addEventListener('pointerdown',e=>{
-  if(chat||paused||transfer||flight.aboard||lock.isLocked)return
+  if(chat||paused||transfer||lock.isLocked)return
   sound.unlock()
   drag={x:e.clientX,y:e.clientY,d:0};canvas.setPointerCapture(e.pointerId)
 })
@@ -217,6 +218,7 @@ canvas.addEventListener('pointermove',e=>{
   let dx=e.clientX-drag.x,dy=e.clientY-drag.y
   drag.x=e.clientX;drag.y=e.clientY;drag.d+=abs(dx)+abs(dy)
   sinceDrag=0
+  if(flight.aboard){flight.look(dx,dy);return}
   if(!driving){
     lastLook=1.28;prevAxis=''
     yaw-=dx*.004;pitch=clamp(pitch-dy*.004,thirdPerson?-.87:-1.27,thirdPerson?.38:1.23)
@@ -227,7 +229,7 @@ canvas.addEventListener('pointermove',e=>{
   }
 })
 canvas.addEventListener('pointerup',e=>{
-  if(drag&&drag.d<4&&!driving&&e.pointerType==='mouse')requestLook()
+  if(drag&&drag.d<4&&!driving&&!flight.aboard&&e.pointerType==='mouse')requestLook()
   drag=null
 })
 canvas.addEventListener('pointercancel',()=>drag=null)
@@ -258,7 +260,7 @@ function cameras(dt,t,bob){
   sinceDrag+=dt
   if(flight.aboard||transfer){
     const view=(flight.aboard?flight:transfer).view(eye)
-    ry=view.yaw;rx=view.pitch;fov=flight.aboard?63:48
+    ry=view.yaw;rx=view.pitch;rz=view.roll??0;fov=view.fov??48
   }else if(chat){
     // Take a nearby reverse angle at eye level, just outside the car.
     let o=driving?cp:walker.pos
@@ -318,7 +320,7 @@ function cameras(dt,t,bob){
   aim.setFromEuler(rot.set(rx,ry,rz,'YXZ'))
   const blend=first?1:1-Math.exp(-dt*(flight.aboard||transfer?6.77:chat?7.55:mounting>0?10.31:driving&&!cockpit?17.42:48))
   // Attach the lens to the chassis. World-space smoothing trails the driver at speed.
-  const attached=(driving?cockpit:thirdPerson)&&!chat&&!transfer&&!flight.aboard&&mounting<=0
+  const attached=flight.aboard||((driving?cockpit:thirdPerson)&&!chat&&!transfer&&mounting<=0)
   camera.position.lerp(eye,attached?1:blend)
   camera.quaternion.slerp(aim,attached?1:blend)
   camera.fov=lerp(camera.fov,fov,blend)
@@ -391,7 +393,7 @@ function draw(now){
   for(const d of Object.values(coupe.doors))d.glass.visible=!roofOff
   walker.avatar.eyesOnly=!thirdPerson&&!transfer&&walker.avatar.swim>.46
   const onFoot=transfer||!driving&&(thirdPerson||walker.avatar.eyesOnly)&&!chat&&!flight.aboard?walker.avatar:null
-  populate(car,driving&&!transfer&&(!car.red||cockpit),cockpit,player,chat,dt,t,sound.articulation(),onFoot,walker.avatar.shirt)
+  populate(car,driving&&!transfer&&(!car.red||cockpit),cockpit,player,chat,dt,t,sound.articulation(),onFoot,walker.avatar.shirt,flight.aboard?flight:null)
   if(!onFoot){walker.avatar.hand=null;walker.avatar.strokeHands=null}
   surf(!driving&&!transfer&&!flight.aboard?walker.avatar:null,dt,t)
   action.draw(t,!events.police.held&&!driving&&!chat&&!transfer&&!hidden&&!flight.aboard)

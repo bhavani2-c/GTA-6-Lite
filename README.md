@@ -69,8 +69,8 @@ You start outside the Colony. Press **R** to turn on the radio, tap **C** for th
       <strong>Lummus Beach</strong><br><sub>Swim past the breakers or float on the swell.</sub>
     </td>
     <td align="center" width="33%" valign="top">
-      <a href="docs/images/flight.webp"><img src="docs/images/flight.webp" width="100%" alt="A helicopter flying toward the sunset above the beach"></a><br>
-      <strong>Above South Beach</strong><br><sub>Take off from the helipad and follow the coast.</sub>
+      <a href="docs/images/flight.webp"><img src="docs/images/flight.webp" width="100%" alt="The Bayside Air helicopter flying over the Atlantic at sunset"></a><br>
+      <strong>Above South Beach</strong><br><sub>Fly the coast in the Bayside Air helicopter. Press C for the cockpit.</sub>
     </td>
   </tr>
 </table>
@@ -85,7 +85,7 @@ You start outside the Colony. Press **R** to turn on the radio, tap **C** for th
 | **Shift** | Sprint | Swim faster |
 | **Space** | Jump, climb or use the handbrake | Climb in flight, then use **Q** to descend |
 | **F** | Enter or leave either car when stopped | Board the helicopter or return to the pad |
-| **C** · **B** | Switch perspectives · Hold to look back | Switch swimming perspectives · Hold to look back |
+| **C** · **B** | Switch perspectives · Hold to look back | Switch swimming or flight views · Drag to orbit in flight |
 | **E** · **X** | Talk · Sit, shop, exercise or rest | Talk · Cast or reel in |
 | **V** · **L** | Wave · Laugh | Try them on dry land |
 | **G** · **J** | Scold · Punch | Police can follow you down to the surf |

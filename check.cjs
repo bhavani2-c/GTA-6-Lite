@@ -46,7 +46,7 @@ const url=pathToFileURL(__dirname+'/index.html').href
    console.log('All seven pairs loaded and divider moved.')
    return
  }
- if(['residents','city','route','coupe','gait','detail','signals','follow','town','collision','beach','journey','review','swimming','chase','patrol','escape','recovery','seaclip','newclip'].includes(name)){
+ if(['residents','city','route','coupe','gait','detail','signals','follow','town','collision','beach','flight','journey','review','swimming','chase','patrol','escape','recovery','seaclip','newclip'].includes(name)){
    const {build}=require('esbuild'),fs=require('node:fs')
    const source=fs.readFileSync('src/main.js','utf8')+
    `
@@ -57,7 +57,7 @@ window.stage=(x,z,a,ride=false,seat=false,angle=.031)=>{
   else {walker.reset(x,z,a+Math.PI);yaw=a;pitch=angle;prevAxis='';lastLook=0}
   first=true;mounting=0
 }
-window.details=()=>({swim:walker.avatar.swim,effort:walker.avatar.effort,surface:walker.avatar.surface,eye:camera.position.toArray(),flight:flight.aboard,alt:flight.pos.y,carY:cp.y,transfer:!!transfer,door:car.doors[-1].pivot.rotation.y,action:action.active?.type,cash:action.money,yaw,run:walker.avatar.run,air:walker.avatar.air,ground:walker.avatar.ground,damage:motor.damage,impact:residents.filter(n=>n.impact).length})
+window.details=()=>({swim:walker.avatar.swim,effort:walker.avatar.effort,surface:walker.avatar.surface,eye:camera.position.toArray(),flight:flight.aboard,inCabin:flight.cockpit,alt:flight.pos.y,carY:cp.y,transfer:!!transfer,door:car.doors[-1].pivot.rotation.y,action:action.active?.type,cash:action.money,yaw,run:walker.avatar.run,air:walker.avatar.air,ground:walker.avatar.ground,damage:motor.damage,impact:residents.filter(n=>n.impact).length})
 window.patrolReport=(n)=>events.report(n)
 window.gameTrack=async()=>{
   sound.unlock()
@@ -611,6 +611,32 @@ window.positionForReview=(id,dx,dz)=>{
    await stage(-215.42,-28.9,-Math.PI/2)
    await key('x');await wait(822);await shot('sit2');assert.equal((await state()).action,'sit')
    await key('x')
+ }
+ if(name==='flight'){
+   await stage(24.92,55,-Math.PI/2);await shot('helipad')
+   await key('f')
+   await p.waitForFunction(()=>window.details().alt>12,null,{timeout:10000})
+   const chase=await state()
+   assert(chase.flight&&!chase.inCabin)
+   await shot('lift')
+   await p.mouse.move(width*.67,width*.25);await p.mouse.down()
+   await p.mouse.move(width*.46,width*.226,{steps:7});await p.mouse.up();await wait(245)
+   assert(Math.abs((await state()).eye[0]-chase.eye[0])>2)
+   await shot('orbit')
+   await key('c');await wait(340)
+   assert((await state()).inCabin)
+   await p.keyboard.down('w');await hold('Space',1400);await p.keyboard.up('w')
+   assert((await state()).alt>chase.alt+5)
+   await shot('pilot')
+   await hold('a',520);await shot('bank')
+   await key('c');await wait(290);assert(!(await state()).inCabin)
+   await key('c');await wait(200);await key('f')
+   await p.waitForFunction(()=>!window.details().flight,null,{timeout:18500})
+   await wait(550)
+   const landed=await state()
+   assert(!landed.inCabin&&landed.walking&&Math.hypot(landed.wx-27.5,landed.wz-55)<3.42)
+   await shot('disembark')
+   console.log('Board, climb, orbit, cockpit, bank and return passed.')
  }
  if(name==='beach'){
    await stage(17.55,6,-Math.PI/2);await shot('ramp')

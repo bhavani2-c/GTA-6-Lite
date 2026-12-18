@@ -3,6 +3,7 @@ import {PI,TAU,V,abs,sin,cos,rand,solid,clamp,quad,shade,rgb,canvas} from './cor
 import {wristwatch,aviators,print} from './details.js'
 import {wisps} from './wisps.js'
 import {Pose} from './rig.js'
+import {seat,pilotScale} from './flight-controls.js'
 import {swimmer} from './ocean.js'
 
 // Textures and zipped mesh data live in the distributable HTML. No remote
@@ -289,10 +290,22 @@ export async function actors(scene){
     contact.setMatrixAt(contact.count++,m.premultiply(mat))
   }
   return {
-    start(car,driving,first,t,shirt){
+    start(car,driving,first,t,shirt,flight){
       hair.visible=false
       for(let b of banks)b.reset()
       contact.count=shoes.count=0;glasses(null);watch(false)
+      if(flight){
+        flight.root.updateMatrixWorld(true)
+        obj.rotation.set(0,PI,0);obj.scale.setScalar(pilotScale)
+        obj.position.set(...seat);obj.position.y-=body.j.Hips.from.y*pilotScale
+        obj.updateMatrix();obj.matrix.premultiply(flight.root.matrixWorld)
+        body.pilot(t,flight.root.rotation.z,flight.controls)
+        flight.headset(flight.cockpit?null:body)
+        if(!flight.cockpit)hair.fit(body,obj.matrix)
+        watch(true,body,obj.matrix)
+        banks[0].push(body,obj.matrix,shirt??6,t,0,flight.cockpit,0,!flight.cockpit)
+        return
+      }
       if(!driving)return
       car.root.updateMatrixWorld(true)
       obj.rotation.set(0,PI,0);obj.scale.setScalar(1.035)

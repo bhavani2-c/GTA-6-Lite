@@ -109,7 +109,7 @@ small kbd:nth-child(2){margin-left:0}
 #patrol i{position:absolute;inset:auto 0 0;height:.17cqw;background:linear-gradient(90deg,#ff4941,#ff9094 47%,#55a9ff 53%,#2f7cff);transform-origin:left}
 #patrol.search i{background:var(--teal)}
 #patrol.search strong{color:var(--teal)}
-#flight{display:flex;align-items:center;bottom:3cqw}
+#flight{display:flex;align-items:center;bottom:1.2cqw;padding:.57cqw .9cqw}
 #flight b{color:var(--teal);padding-right:.88cqw;border-right:1px solid #ffffff45}
 #view::after{content:"";pointer-events:none;position:absolute;inset:0;background:#07131b;opacity:0;transition:opacity .65s}
 #view.resting::after{opacity:.88}

@@ -130,8 +130,8 @@ export function conversationBearing(p,player){
 
 export async function people(scene){
   const cast=await actors(scene)
-  return function update(car,driving,first,player,active,dt,t,speaking,avatar,shirt){
-    cast.start(car,driving,first,t,shirt)
+  return function update(car,driving,first,player,active,dt,t,speaking,avatar,shirt,flight){
+    cast.start(car,driving,first,t,shirt,flight)
     if(avatar)cast.person(avatar,t,0)
     for(const p of residents){
       const talk=p===active

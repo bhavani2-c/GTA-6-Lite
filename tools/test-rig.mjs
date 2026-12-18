@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import * as T from 'three'
 import {Pose} from '../src/rig.js'
+import {flightControls,pilotScale,seat} from '../src/flight-controls.js'
 
 function pose(id,lod=''){
   const mesh=gunzipSync(readFileSync(new URL(`../assets/person${id}${lod}.bin.gz`,import.meta.url)))
@@ -134,3 +135,25 @@ for(let i=-160;i<=160;i++){
 assert(peak<39,'Sharp wrist bend')
 assert(motion<.006,'Abrupt wrist movement')
 console.log('Four rigs passed. Peak wrist bend',peak.toFixed(1),'degrees. Largest wrist movement per sample',(motion*1000).toFixed(1),'mm.')
+
+// Bank both ways, pitch through forward and reverse, and vary collective.
+const controls=flightControls()
+model.position.set(...seat);model.position.y-=body.j.Hips.from.y*pilotScale
+model.scale.setScalar(pilotScale)
+model.updateMatrix()
+for(let i=0;i<=120;i++){
+  const t=i/19,bank=.245*Math.sin(t)
+  controls.update(bank,.15*Math.cos(2*t),Math.sin(3*t))
+  body.pilot(t,bank,controls)
+  connected(body)
+  for(const [side,grip] of [['Left',controls.collective],['Right',controls.cyclic]]){
+    const knuckle=body.j[side+'HandMiddle1'].p.clone().applyMatrix4(model.matrix)
+    assert(knuckle.distanceTo(grip)<.047,side+' palm lost its control')
+    for(const digit of ['Thumb','Index','Middle','Ring','Pinky']){
+      const pt=body.j[side+'Hand'+digit+'3'].end.clone().applyMatrix4(model.matrix)
+      const radius=Math.hypot(pt.x-grip.x,pt.z-grip.z)
+      assert(radius<.056&&Math.abs(pt.y-grip.y)<.084,side+' '+digit+' missed grip '+radius)
+    }
+  }
+}
+console.log('Pilot contact passed through 121 control positions.')

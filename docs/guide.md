@@ -20,7 +20,7 @@ Press **N** for the map. Click a pin or **scroll down the destination list** for
 
 - **Lummus Beach.** Cross the park toward the ocean and follow the boardwalk through the seawall. You can walk up the lifeguard stairs, climb the low platform beside it, sit on park benches, walk among the beach umbrellas and swim out to the buoy line.
 - **Fishing beach and Bayside piers.** Walk right to the surf or the end of either pier. Press **X** to cast. When the float dips and *Reel in!* appears, press **X** again within two seconds. A catch earns $6. Press **Esc** to cancel.
-- **Beach Helipad.** Walk up to the helicopter and press **F** to board. It lifts off automatically. Fly with **W/S**, turn with **A/D**, climb with **Space** and descend with **Q**. Press **F** again to return to the pad, land and get out.
+- **Beach Helipad.** Walk up to the helicopter and press **F** to board. It lifts off automatically. Fly with **W/S**, turn with **A/D**, climb with **Space** and descend with **Q**. Press **C** to switch between the chase camera and the pilot’s seat. Drag to orbit the aircraft or look around the cockpit. Press **Esc** to recenter. Press **F** again to return to the pad, land and get out.
 - **Collins Avenue.** Walk through the open entrances. Look for the **X** prompt near the Kirana Market checkout, Tide Athletic training area or Sol Hotel desk. Mango juice ($3), a set of three squats and hotel rest ($8) give 60, 75 and 90 seconds of faster running respectively. You can also explore the stalls of Collins Market.
 - **Washington Avenue.** Visit the Beach Police front desk to clear a patrol alert. Change shirts or rest at Palm House. Walk through the doors under the Mirage Cinema marquee to see an animated seascape.
 - **Bayside Drive.** At Reef Supply, $2 buys bait for three faster bites. Bay House has a wardrobe and bed. Walk on to the marina or pier. The skyline across the water is scenery.
@@ -36,14 +36,14 @@ Open [the comparison page](../previews/compare.html) locally and drag the divide
 | WASD or arrow keys | Drive, walk or swim |
 | S or down arrow | Brake, then reverse |
 | Space | Jump, climb a low platform, use the handbrake in a car or climb in flight |
-| C | Toggle first and third person on foot, or chase and cockpit while driving |
+| C | Toggle first and third person on foot, or chase and cockpit while driving or flying |
 | F | Enter or exit a stopped car, board the helicopter or return to its pad |
 | Q | Descend in flight |
 | X | Use the nearby seat, counter, gym, bed, wardrobe or fishing spot. Press again to stand or reel in |
 | V / L | Wave or laugh |
 | G / J | Scold or punch a nearby character |
 | N | Open or close the map and route list |
-| Drag | Look around or orbit the character or car |
+| Drag | Look around or orbit the character, car or helicopter |
 | Scroll | Zoom the third-person walking camera |
 | Click on foot | Lock mouse look where supported |
 | Shift | Hold to run or swim faster |
@@ -58,7 +58,7 @@ Open [the comparison page](../previews/compare.html) locally and drag the divide
 
 ## About the scene
 
-This fictional interpretation of South Beach has four avenues, six cross streets and 18 blocks. North and south connect in a 624-metre loop. The two shorelines form the east and west limits. The sunset faces the ocean to match the reference composition. Surface swimming extends about 94 metres offshore to the Atlantic buoy line. The helicopter returns to its pad for landing.
+This fictional interpretation of South Beach has four avenues, six cross streets and 18 blocks. North and south connect in a 624-metre loop. The two shorelines form the east and west limits. The sunset faces the ocean to match the reference composition. Surface swimming extends about 94 metres offshore to the Atlantic buoy line. The helicopter returns to its pad for landing. Its panel shows speed in knots, altitude above the pad in metres, heading, pitch and bank. The engine gauges are illustrative.
 
 Both player vehicles use bicycle steering, weight transfer, side slip and a handbrake. Each tire follows curb height independently. Sidewalks are accessible, while buildings, the seawall and solid fixtures limit travel. At a stop the driver opens the available door, steps down and reaches back to pull it shut. The cockpit shows only hands and forearms. The traffic fleet includes three moving patrol cars and one parked cruiser. The two player cars and the helicopter are controllable.
 
@@ -70,7 +70,7 @@ The lighting combines a half-float environment probe captured from the boulevard
 
 Over 100 residents share four clothed base models with different outfits, heights, routes and roles. Some rest on towels, sit by the shore or staff the new shops. Facial movement uses speech level, procedural blinks and head motion. The player’s [hair](../src/wisps.js) follows the shape of the head, flattens in the water and dries on land. [See the swimmer up close](images/swimmer.jpg).
 
-Walking uses distance-based steps, heel lift, toe roll and ankle placement on uneven surfaces. Acceleration, turning and landings affect the shoulders, pelvis, knees and gaze. A damped camera follows turns and retracts around obstacles. The hands use inverse kinematics for the wheel and moving doors. Limbs and clothing may still clip near doors and furniture.
+Walking uses distance-based steps, heel lift, toe roll and ankle placement on uneven surfaces. Acceleration, turning and landings affect the shoulders, pelvis, knees and gaze. A damped camera follows turns and retracts around obstacles. The hands use inverse kinematics for the steering wheel, moving doors and helicopter controls. Limbs and clothing may still clip near doors and furniture.
 
 ## Development
 

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {seat,pilotScale} from './flight-controls.js'
 const {clamp,lerp,smoothstep}=T.MathUtils
 const {sin,cos,max,min}=Math
 const V=(x,y,z)=>new T.Vector3(x,y,z)
@@ -352,6 +353,44 @@ export class Pose {
     }
     if(p.swim>0)this.blendSwim(p,t)
     return 0
+  }
+  pilot(t,bank,controls){
+    this.torso(0,.064,.034,bank*.51,t,V(0,0,0),0,-bank*.21)
+    for(const k of [-1,1]){
+      const side=k>0?'Left':'Right',grip=k>0?controls.collective:controls.cyclic
+      this.seatedLeg(side,k,true)
+      // The pilot faces -Z in the cabin. Solve each arm from the grip back
+      // to the shoulder so leaning through a bank cannot pull a hand free.
+      const C=V(seat[0]-grip.x,grip.y-seat[1],seat[2]-grip.z).divideScalar(pilotScale)
+      C.y+=this.j.Hips.from.y
+      const arm=this.j[side+'Arm'],fore=this.j[side+'ForeArm']
+      const hand=this.j[side+'Hand'],middle=this.j[side+'HandMiddle1']
+      const shoulder=arm.from.clone().applyMatrix4(arm.parent.m)
+      const knuckle=C.clone().add(V(k*.034,0,.013))
+      const palm=V(-k*.187,.067,1).normalize()
+      const wrist=knuckle.addScaledVector(palm,-hand.from.distanceTo(middle.from))
+      const axis=vector(shoulder,wrist),length=axis.length()
+      axis.normalize()
+      const bend=V(k*.294,-1,-.18)
+      bend.addScaledVector(axis,-bend.dot(axis)).normalize()
+      const along=(arm.length**2-fore.length**2+length**2)/(2*length)
+      const elbow=shoulder.clone().addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(max(0,arm.length**2-along**2)))
+      this.aim(arm,vector(shoulder,elbow))
+      this.aim(fore,vector(elbow,wrist),elbow)
+      this.orientHand(side,palm,V(0,1,0),wrist)
+      const wrap=(digit,y,points)=>{
+        for(let j=0;j<3;j++){
+          const joint=this.j[side+'Hand'+digit+(j+1)]
+          const at=joint.from.clone().applyMatrix4(joint.parent.m)
+          const [x,z]=points[j]
+          this.aim(joint,C.clone().add(V(k*x,y,z)).sub(at),at)
+        }
+      }
+      for(const [i,name] of ['Index','Middle','Ring','Pinky'].entries()){
+        wrap(name,.032-i*.022,[[.022,.031],[-.01,.031],[-.027,.006]])
+      }
+      wrap('Thumb',.042,[[-.018,-.042],[-.03,-.019],[-.022,.012]])
+    }
   }
   drive(car,transform,t){
     this.torso(0,.039,.061,-car.wheel.rotation.z*.105,t)

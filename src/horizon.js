@@ -1,5 +1,6 @@
+import * as T from 'three'
 import {loop,wrap} from './layout.js'
-import {Batch,group,rand,pick,unlit} from './core.js'
+import {Batch,group,rand,pick,unlit,mesh,patch,rgb} from './core.js'
 
 // A distant, low-contrast silhouette beyond the last physical block. Each tower
 // has its own setbacks, roof plant and balcony profile.
@@ -8,7 +9,17 @@ export function horizon(scene){
   const paint=unlit(0xffffff,1,{fog:false})
   const b=new Batch(root)
   for(let dir of [-1,1]){
-    for(let [x,width,h,depth] of [[-16,16,25,256],[-26,15,34,270],[-39,25,28,236],[-58,14,43,234],[-74,22,60,258],[4,7,11,294],[14,9,18,269],[22,13,13,269],[33,11,20,334]]){
+    // At cockpit height the pilot sees past the ground tiles. Continue the
+    // beach underneath the distant skyline and fade it into the sea haze.
+    const coast=patch(1,20,(u,v)=>[-245+u*(277+v*4),-.42,dir*(162+1120*v)])
+    const colors=[]
+    for(let j=0;j<=20;j++){
+      const tint=rgb(0xf8be98).lerp(rgb(0xffd9b8),j/20)
+      for(let i=0;i<2;i++)colors.push(...tint.toArray())
+    }
+    coast.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    mesh(root,coast,unlit(0xffffff,1,{vertexColors:true,fog:false,side:T.DoubleSide}),0,0,0,false,false)
+    for(let [x,width,h,depth] of [[-16,16,25,256],[-26,15,34,270],[-39,25,28,236],[-58,14,43,234],[-74,22,60,258],[4,7,11,294],[14,9,18,269],[22,13,13,269],[16,11,20,334]]){
       let y=h*rand(.83,1.28),z=dir*depth
       const base=pick([0xe4b097,0xe8bea9,0xe1ada1,0xeac0a2])
       const glass=pick([0xd19d86,0xcb9e95,0xcf9787,0xd29884])

@@ -21,26 +21,6 @@ module.exports = {
           b.box(wood,0xe4c49e,x,-.426+.661*s,z+3.22*s,1.59*s,.122,.75*s)
         `)
     }))
-    // Average a short slice of the rotor's angular travel within the shutter.
-    build.onLoad({filter:/\/aviation\.js$/},({path})=>({
-      contents:fs.readFileSync(path,'utf8').replace('r.flush();e.flush()',`
-        r.flush();e.flush()
-        for(const part of [...rotor.children]){
-          part.material=part.material.clone()
-          Object.assign(part.material,{transparent:true,depthWrite:false,opacity:.23})
-          for(let i=-4;i<=4;i++){
-            if(!i)continue
-            const exposure=part.clone()
-            exposure.rotation.y=i*.038
-            exposure.material=part.material.clone()
-            exposure.material.opacity=.14-.014*Math.abs(i)
-            exposure.castShadow=false
-            rotor.add(exposure)
-          }
-        }
-      `)
-    }))
-
     build.onLoad({filter:/\/lighting\.js$/},({path})=>{
       const contents=fs.readFileSync(path,'utf8')
         .replace('const uniforms={frame:', 'const uniforms={lens:{value:new T.Vector2()},frame:')
